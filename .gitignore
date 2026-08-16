@@ -5,3 +5,4 @@ dist/
 *.local
 preview-server.cjs
 portfolio-deploy.zip
+public/assets/hero-loop.mp4

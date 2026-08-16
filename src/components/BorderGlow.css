@@ -1,0 +1,103 @@
+.border-glow-card {
+  --edge-proximity: 0;
+  --cursor-angle: 45deg;
+  --edge-sensitivity: 30;
+  --color-sensitivity: calc(var(--edge-sensitivity) + 20);
+  --border-radius: 10px;
+  --glow-padding: 28px;
+  --cone-spread: 22;
+  position: relative;
+  border-radius: var(--border-radius);
+  isolation: isolate;
+  transform: translate3d(0, 0, 0.01px);
+}
+
+.border-glow-card.border-glow-card {
+  overflow: visible;
+}
+
+.border-glow-card::before,
+.border-glow-card::after,
+.border-glow-card > .edge-light {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+.border-glow-card:not(:hover):not(.is-glow-active)::before,
+.border-glow-card:not(:hover):not(.is-glow-active)::after,
+.border-glow-card:not(:hover):not(.is-glow-active) > .edge-light {
+  opacity: 0;
+  transition: opacity 520ms ease-in-out;
+}
+
+.border-glow-card::before {
+  z-index: 3;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--cursor-angle) at center,
+    transparent 0 38%,
+    var(--glow-accent-one, #6bb9ff) 44%,
+    var(--glow-accent-two, #fff1c2) 50%,
+    var(--glow-accent-three, #c58cff) 56%,
+    transparent 62% 100%
+  );
+  opacity: calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter:
+    drop-shadow(0 0 2px var(--glow-color-60))
+    drop-shadow(0 0 7px var(--glow-color-30));
+}
+
+.border-glow-card::after {
+  display: none;
+}
+
+.border-glow-card > .edge-light {
+  inset: calc(var(--glow-padding) * -1);
+  z-index: 4;
+  -webkit-mask-image: conic-gradient(from var(--cursor-angle) at center, #000 2.5%, transparent 10%, transparent 90%, #000 97.5%);
+  mask-image: conic-gradient(from var(--cursor-angle) at center, #000 2.5%, transparent 10%, transparent 90%, #000 97.5%);
+  opacity: calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));
+  mix-blend-mode: plus-lighter;
+}
+
+.border-glow-card > .edge-light::before {
+  content: "";
+  position: absolute;
+  inset: var(--glow-padding);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--glow-color),
+    inset 0 0 5px var(--glow-color-40),
+    inset 0 0 10px var(--glow-color-20),
+    0 0 2px var(--glow-color),
+    0 0 9px var(--glow-color-50),
+    0 0 20px var(--glow-color-20);
+}
+
+@media (hover: none) {
+  .border-glow-card:not(.is-glow-active)::before,
+  .border-glow-card:not(.is-glow-active)::after,
+  .border-glow-card:not(.is-glow-active) > .edge-light {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-glow-card::before,
+  .border-glow-card::after,
+  .border-glow-card > .edge-light {
+    transition: none;
+  }
+}
